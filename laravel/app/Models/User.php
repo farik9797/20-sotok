@@ -32,7 +32,7 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    // в админку пускаем всех пользователей: их создаёт только администратор (make:filament-user)
+    // в админку пускаем всех пользователей: учётные записи заводят в разделе «Сотрудники»
     public function canAccessPanel(Panel $panel): bool
     {
         return true;

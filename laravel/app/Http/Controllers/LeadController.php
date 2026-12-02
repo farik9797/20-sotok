@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
 use App\Models\Lead;
+use App\Support\Site;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -44,14 +45,19 @@ class LeadController extends Controller
 
         $text = fn (string $k, int $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($p[$k] ?? '')))), 0, $max);
         $page = (string) ($p['page'] ?? '');
+        $phone = '+375 ('.substr($digits, 3, 2).') '.substr($digits, 5, 3).'-'.substr($digits, 8, 2).'-'.substr($digits, 10, 2);
+        $messenger = in_array($p['messenger'] ?? '', ['Telegram', 'Viber'], true) ? $p['messenger'] : '—';
+        // единая база: повторная заявка с того же номера попадает к тому же клиенту
+        $client = Client::firstOrCreate(['phone' => $phone], ['messenger' => $messenger === '—' ? null : $messenger, 'source' => 'site', 'status' => 'new']);
         $lead = Lead::create([
             'direction' => $text('direction', 200),
             'area' => $text('area', 40),
             'style' => $text('style', 200),
             'systems' => $text('systems', 400) !== '' ? $text('systems', 400) : 'только мощение',
-            'messenger' => in_array($p['messenger'] ?? '', ['Telegram', 'Viber'], true) ? $p['messenger'] : '—',
-            'phone' => '+375 ('.substr($digits, 3, 2).') '.substr($digits, 5, 3).'-'.substr($digits, 8, 2).'-'.substr($digits, 10, 2),
+            'messenger' => $messenger,
+            'phone' => $phone,
             'page' => preg_match('~^https?://~i', $page) && filter_var($page, FILTER_VALIDATE_URL) ? mb_substr($page, 0, 500) : '',
+            'client_id' => $client->id,
         ]);
 
         // уведомления
@@ -75,16 +81,8 @@ class LeadController extends Controller
             $delivery = 'письмо — ошибка отправки';
         }
 
-        $token = trim(s20_opt('tg_bot_token'));
-        $chat = trim(s20_opt('tg_chat_id'));
-        if ($token !== '' && $chat !== '') {
-            try {
-                $ok = Http::timeout(8)->asForm()->post('https://api.telegram.org/bot'.rawurlencode($token).'/sendMessage', [
-                    'chat_id' => $chat, 'text' => "Заявка с сайта 20sotok.by\n\n".implode("\n", $lines),
-                ])->status() === 200;
-            } catch (\Throwable $e) {
-                $ok = false;
-            }
+        $ok = Site::telegram("Заявка с сайта 20sotok.by\n\n".implode("\n", $lines)."\n\nКлиент: ".url('/admin/clients/'.$client->id.'/edit'));
+        if ($ok !== null) {
             $delivery .= $ok ? ', Telegram — отправлено' : ', Telegram — ошибка';
         }
         $lead->update(['delivery' => $delivery]);

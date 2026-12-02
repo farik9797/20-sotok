@@ -141,6 +141,9 @@ body.fi-body::after {
   border-radius: 22px !important;
 }
 .fi-section-header-heading, .fi-ta-header-heading { color: #fff; }
+/* подписи цифр на «Аналитике»: серые Filament на стекле почти не видны */
+.fi-wi-stats-overview-stat-label, .fi-wi-stats-overview-stat-description { color: rgba(255, 255, 255, .78) !important; }
+.fi-wi-stats-overview-stat-value { color: #fff; }
 .fi-section-header-description, .fi-ta-header-description,
 .fi-fo-field-label-content, .fi-in-entry-label, .fi-sc-text { color: var(--s20-ink-2); }
 .fi-fo-field-wrp-helper-text, .fi-fo-field-wrp-hint, .fi-in-placeholder { color: var(--s20-ink-3); }
@@ -419,16 +422,29 @@ body.fi-body::after {
 }
 @media (max-width: 860px) and (min-width: 421px) { .s20-dash { padding-top: 14px; } }
 
-@media (max-width: 767px) {
+/* касание пальцем: телефон в любом положении и планшет (pointer: coarse), плюс всё уже 768 px.
+   По одной ширине нельзя: телефон лёжа (844 px) и планшет (768–1024) оставались с полями 14 px и кнопками 36 */
+@media (max-width: 767px), (pointer: coarse) {
   /* iOS увеличивает страницу при фокусе на поле со шрифтом меньше 16 px */
   .fi-input, .fi-select-input, .fi-input-wrp input, .fi-input-wrp textarea, .fi-input-wrp select, .fi-fo-textarea { font-size: 16px !important; }
   /* пальцем — от 44 px */
-  .fi-btn { min-height: 44px; }
+  .fi-btn, .fi-pagination-item-btn, .fi-pagination .fi-input-wrp { min-height: 44px; }
   .fi-ta-actions .fi-link { min-height: 40px; padding-inline: 4px; }
   .fi-checkbox-input { width: 20px; height: 20px; }
   .fi-tabs-item { min-height: 40px; }
   .fi-dropdown-list-item { min-height: 44px; }
   .fi-modal-close-btn { width: 40px; height: 40px; }
+}
+
+/* планшет и узкий ноутбук: у действий в строке таблицы только значки (подпись остаётся для чтения с экрана),
+   иначе «Направление» сжималось до 130 px и строка заявки вырастала до 6 строк текста */
+@media (min-width: 640px) and (max-width: 1439px) {
+  .fi-ta-row .fi-ta-actions .fi-link > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fi-ta-row .fi-ta-actions .fi-link { min-width: 40px; min-height: 40px; justify-content: center; }
+  .fi-ta-row .fi-ta-actions .fi-link .fi-icon { width: 20px; height: 20px; }
+}
+
+@media (max-width: 767px) {
   /* вертикальные вкладки Filament стоят рядом с полями на любой ширине — на телефоне поля уходили за край.
      Список вкладок — строкой с прокруткой над полями */
   .fi-sc-tabs.fi-vertical { flex-direction: column; }

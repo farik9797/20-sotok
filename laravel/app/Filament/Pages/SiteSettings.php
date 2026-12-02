@@ -32,7 +32,7 @@ class SiteSettings extends Page
 
     protected static ?string $title = 'Настройки сайта';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];
@@ -90,6 +90,13 @@ class SiteSettings extends Page
                     ->footer([
                         Actions::make([
                             Action::make('save')->label('Сохранить')->submit('save')->keyBindings(['mod+s']),
+                            // проверяет сохранённые токен и чат: сначала «Сохранить», потом проверка
+                            Action::make('tgTest')->label('Проверить Telegram')->color('gray')
+                                ->action(fn () => match (Site::telegram('Проверка связи из админки «20 соток»: бот настроен, заявки будут приходить сюда.')) {
+                                    true => Notification::make()->success()->title('Сообщение ушло в Telegram')->send(),
+                                    false => Notification::make()->danger()->title('Telegram не принял сообщение')->body('Проверьте токен бота и ID чата, бот должен быть добавлен в чат.')->send(),
+                                    null => Notification::make()->warning()->title('Бот не настроен')->body('Заполните токен бота и ID чата и нажмите «Сохранить».')->send(),
+                                }),
                         ]),
                     ]),
             ])

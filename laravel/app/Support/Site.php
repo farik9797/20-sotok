@@ -125,6 +125,26 @@ class Site
         return $all ??= require resource_path('site/seo-defaults.php');
     }
 
+    /**
+     * Сообщение в Telegram ботом из «Настроек сайта».
+     * null — бот не настроен, true/false — отправилось или нет.
+     */
+    public static function telegram(string $text): ?bool
+    {
+        $token = trim((string) self::value('opt_tg_bot_token'));
+        $chat = trim((string) self::value('opt_tg_chat_id'));
+        if ($token === '' || $chat === '') {
+            return null;
+        }
+        try {
+            return \Illuminate\Support\Facades\Http::timeout(8)->asForm()
+                ->post('https://api.telegram.org/bot'.rawurlencode($token).'/sendMessage', ['chat_id' => $chat, 'text' => $text])
+                ->status() === 200;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
     public static function version(): string
     {
         return require resource_path('site/version.php');

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "laravel/public/admin-glass/glass.css"
+        ],
+        "createdAt": "2026-12-02T06:00:07.450Z",
+        "reason": "Claude: шрифт Inter/Inter Tight задан в присланном пользователем дизайн-задании для админки (24.11)"
+      }
+    ]
+  }
+}

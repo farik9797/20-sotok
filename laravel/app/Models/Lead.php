@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Заявка из квиза. */
 class Lead extends Model
 {
-    protected $fillable = ['direction', 'area', 'style', 'systems', 'messenger', 'phone', 'page', 'delivery'];
+    protected $fillable = ['direction', 'area', 'style', 'systems', 'messenger', 'phone', 'page', 'delivery', 'client_id'];
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
 
     // поле → подпись (как s20_lead_labels в теме)
     public const LABELS = [
