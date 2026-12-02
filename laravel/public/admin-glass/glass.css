@@ -69,8 +69,9 @@ body.fi-body::after {
     height: calc(100dvh - 21px);
     margin: 14px 6px 7px 16px;
     border-radius: 26px;
-    overflow: hidden;
   }
+  /* свёрнутая панель узкая: меню пользователя («Выйти») открываем справа от неё, а не за левым краем экрана */
+  .fi-sidebar:not(.fi-sidebar-open) .fi-user-menu .fi-dropdown-panel { left: calc(100% + 12px) !important; top: auto !important; bottom: 34px; }
 }
 @media (max-width: 63.99rem) {
   .fi-sidebar { border-radius: 0 26px 26px 0; }
