@@ -81,7 +81,11 @@ class LeadController extends Controller
             $delivery = 'письмо — ошибка отправки';
         }
 
-        $ok = Site::telegram("Заявка с сайта 20sotok.by\n\n".implode("\n", $lines)."\n\nКлиент: ".url('/admin/clients/'.$client->id.'/edit'));
+        // кнопки: чат с клиентом в Telegram 20 соток (по номеру) и его карточка в админке
+        $ok = Site::telegram("Заявка с сайта 20sotok.by\n\n".implode("\n", $lines), [
+            'Написать клиенту в Telegram' => 'https://t.me/+'.$digits,
+            'Карточка клиента' => url('/admin/clients/'.$client->id.'/edit'),
+        ]);
         if ($ok !== null) {
             $delivery .= $ok ? ', Telegram — отправлено' : ', Telegram — ошибка';
         }

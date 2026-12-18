@@ -41,7 +41,8 @@ class SiteSettings extends Page
         'phone' => 'Так, как он выводится на сайте; ссылка tel: собирается из цифр автоматически.',
         'leads_email' => 'На этот ящик приходит каждая заявка из калькулятора бюджета.',
         'mail_from' => 'Должен быть на домене сайта, иначе письма уйдут в спам.',
-        'tg_bot_token' => 'Необязательно. Если заполнить вместе с ID чата — заявки будут дублироваться в Telegram.',
+        'tg_bot_token' => 'Бот только пересылает заявки в Telegram, ничего не считает. Создаётся в @BotFather за минуту, токен — оттуда.',
+        'tg_chat_id' => 'Заполнится сам: в Telegram 20 соток откройте бота, нажмите «Запустить», затем здесь «Сохранить» и «Проверить Telegram».',
     ];
 
     public function mount(): void
@@ -92,15 +93,31 @@ class SiteSettings extends Page
                             Action::make('save')->label('Сохранить')->submit('save')->keyBindings(['mod+s']),
                             // проверяет сохранённые токен и чат: сначала «Сохранить», потом проверка
                             Action::make('tgTest')->label('Проверить Telegram')->color('gray')
-                                ->action(fn () => match (Site::telegram('Проверка связи из админки «20 соток»: бот настроен, заявки будут приходить сюда.')) {
-                                    true => Notification::make()->success()->title('Сообщение ушло в Telegram')->send(),
-                                    false => Notification::make()->danger()->title('Telegram не принял сообщение')->body('Проверьте токен бота и ID чата, бот должен быть добавлен в чат.')->send(),
-                                    null => Notification::make()->warning()->title('Бот не настроен')->body('Заполните токен бота и ID чата и нажмите «Сохранить».')->send(),
-                                }),
+                                ->action(fn () => $this->testTelegram()),
                         ]),
                     ]),
             ])
             ->statePath('data');
+    }
+
+    private function testTelegram(): void
+    {
+        $hasToken = Site::value('opt_tg_bot_token') !== null;
+        // ID чата не задан — берём чат, где боту нажали «Запустить»
+        if ($hasToken && Site::value('opt_tg_chat_id') === null && ($chat = Site::telegramChat())) {
+            SiteField::updateOrCreate(['key' => 'opt_tg_chat_id'], ['value' => $chat[0]]);
+            Site::forget();
+            $this->data['tg_chat_id'] = $chat[0];
+            Notification::make()->info()->title('Найден чат: '.($chat[1] !== '' ? $chat[1] : $chat[0]))->send();
+        }
+
+        match (Site::telegram('Проверка связи из админки «20 соток»: бот настроен, заявки будут приходить сюда.')) {
+            true => Notification::make()->success()->title('Сообщение ушло в Telegram')->send(),
+            false => Notification::make()->danger()->title('Telegram не принял сообщение')->body('Проверьте токен бота. Если ID чата вводили вручную — очистите поле, сохраните и проверьте снова.')->send(),
+            null => $hasToken
+                ? Notification::make()->warning()->title('Чат не найден')->body('Откройте бота в Telegram 20 соток, нажмите «Запустить» и снова «Проверить Telegram».')->send()
+                : Notification::make()->warning()->title('Бот не настроен')->body('Вставьте токен бота и нажмите «Сохранить».')->send(),
+        };
     }
 
     public function save(): void

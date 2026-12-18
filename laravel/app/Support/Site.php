@@ -126,23 +126,56 @@ class Site
     }
 
     /**
-     * Сообщение в Telegram ботом из «Настроек сайта».
+     * Сообщение в Telegram ботом из «Настроек сайта»; $buttons — кнопки-ссылки под ним: подпись => адрес.
      * null — бот не настроен, true/false — отправилось или нет.
      */
-    public static function telegram(string $text): ?bool
+    public static function telegram(string $text, array $buttons = []): ?bool
     {
         $token = trim((string) self::value('opt_tg_bot_token'));
         $chat = trim((string) self::value('opt_tg_chat_id'));
         if ($token === '' || $chat === '') {
             return null;
         }
+        $params = ['chat_id' => $chat, 'text' => $text];
+        if ($buttons !== []) {
+            $rows = array_map(fn ($label, $url) => [['text' => $label, 'url' => $url]], array_keys($buttons), $buttons);
+            $params['reply_markup'] = json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE);
+        }
         try {
             return \Illuminate\Support\Facades\Http::timeout(8)->asForm()
-                ->post('https://api.telegram.org/bot'.rawurlencode($token).'/sendMessage', ['chat_id' => $chat, 'text' => $text])
+                ->post('https://api.telegram.org/bot'.rawurlencode($token).'/sendMessage', $params)
                 ->status() === 200;
         } catch (\Throwable $e) {
             return false;
         }
+    }
+
+    /**
+     * Чат, где боту последним нажали «Запустить» (или куда его добавили): [id, имя]; null — не найден.
+     * Нужен, чтобы не искать ID чата вручную.
+     */
+    public static function telegramChat(): ?array
+    {
+        $token = trim((string) self::value('opt_tg_bot_token'));
+        if ($token === '') {
+            return null;
+        }
+        try {
+            $updates = \Illuminate\Support\Facades\Http::timeout(8)
+                ->get('https://api.telegram.org/bot'.rawurlencode($token).'/getUpdates')->json('result');
+        } catch (\Throwable $e) {
+            return null;
+        }
+        foreach (array_reverse((array) $updates) as $u) {
+            $chat = ($u['message'] ?? $u['my_chat_member'] ?? [])['chat'] ?? null;
+            if (isset($chat['id'])) {
+                $name = $chat['title'] ?? trim(($chat['first_name'] ?? '').' '.($chat['last_name'] ?? ''));
+
+                return [(string) $chat['id'], $name.(isset($chat['username']) ? ' @'.$chat['username'] : '')];
+            }
+        }
+
+        return null;
     }
 
     public static function version(): string
