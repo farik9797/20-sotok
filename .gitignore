@@ -24,3 +24,6 @@ wp-theme/sotok20/assets/video/
 # собранный комплект WordPress для выкладки: внутри wp-config.php с паролем БД
 .deploy/
 __pycache__/
+
+# SEO-аудит и разбор конкурентов: репозиторий публичный, держим только локально
+20sotok.by-audit/
