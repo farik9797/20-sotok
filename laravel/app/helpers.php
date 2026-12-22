@@ -131,3 +131,77 @@ function s20_seo_head(): string
 
     return rtrim($h, "\n");
 }
+
+/* ---------- Микроразметка JSON-LD: компания на всех страницах, услуга и путь по разделам — на своих ---------- */
+function s20_schema(): string
+{
+    $path = Site::$path;
+    if ($path === null) {
+        return '';   // 404
+    }
+    $home = s20_url('');
+    $c = s20_contacts();
+    $area = [['@type' => 'City', 'name' => 'Минск'], ['@type' => 'AdministrativeArea', 'name' => 'Минский район']];
+    $biz = [
+        '@type' => 'HomeAndConstructionBusiness',
+        '@id' => $home.'#business',
+        'name' => '20 соток',
+        'description' => Site::seoDefaults()['']['description'],
+        'url' => $home,
+        'telephone' => $c['phone'],
+        'email' => $c['email'],
+        'image' => s20_a().'img/og.jpg',
+        'logo' => asset('uploads/'.s20_opt('site_icon', Site::OPTIONS['site_icon'][1])),
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => preg_replace('/^г\.\s*Минск,\s*/u', '', $c['office']),
+            'addressLocality' => 'Минск',
+            'addressCountry' => 'BY',
+        ],
+        'areaServed' => $area,
+        'sameAs' => array_values(array_filter([$c['instagram']])),
+    ];
+    // «Ежедневно 9:00–20:00» → часы работы; другой формат в настройках — часы не выводим
+    if (preg_match('/^Ежедневно\D*(\d{1,2}):(\d\d)\D+(\d{1,2}):(\d\d)/u', $c['hours'], $m)) {
+        $biz['openingHoursSpecification'] = [[
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            'opens' => sprintf('%02d:%s', $m[1], $m[2]),
+            'closes' => sprintf('%02d:%s', $m[3], $m[4]),
+        ]];
+    }
+    $graph = [$biz];
+
+    // названия разделов — как в меню и подвале сайта
+    $names = [
+        'o-kompanii' => 'О компании', 'uslugi' => 'Услуги', 'proekty' => 'Проекты', 'blog' => 'Полезно знать',
+        'kontakty' => 'Контакты', 'politika' => 'Политика конфиденциальности',
+        'uslugi/plitka' => 'Тротуарная плитка и мощение', 'uslugi/gazon' => 'Премиальные газоны',
+        'uslugi/poliv' => 'Автополив и освещение', 'uslugi/drenazh' => 'Дренаж и ливнёвка',
+    ];
+    if (str_starts_with($path, 'uslugi/')) {
+        $graph[] = [
+            '@type' => 'Service',
+            'name' => $names[$path],
+            'description' => Site::value(Site::pageKey().'__seo_description') ?? Site::seoDefaults()[$path]['description'],
+            'url' => s20_url($path),
+            'provider' => ['@id' => $home.'#business'],
+            'areaServed' => $area,
+        ];
+    }
+    if ($path !== '') {
+        $crumbs = [['Главная', $home]];
+        if (str_starts_with($path, 'uslugi/')) {
+            $crumbs[] = [$names['uslugi'], s20_url('uslugi')];
+        }
+        $crumbs[] = [$names[$path], s20_url($path)];
+        $graph[] = [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => array_map(fn ($i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $crumbs[$i][0], 'item' => $crumbs[$i][1]], array_keys($crumbs)),
+        ];
+    }
+
+    return '<script type="application/ld+json">'
+        .json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG)
+        .'</script>';
+}

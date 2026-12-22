@@ -14,8 +14,8 @@ return [
             'type' => 'image',
             'tab' => 'Услуга 03 · Полив · Свет',
             'tab_no' => 1,
-            'label' => 'Картинка: img/hero-svc-irrigation.jpg',
-            'default' => 'img/hero-svc-irrigation.jpg',
+            'label' => 'Картинка: img/hero-svc-irrigation.webp',
+            'default' => 'img/hero-svc-irrigation.webp',
             'alt' => '',
         ],
         [

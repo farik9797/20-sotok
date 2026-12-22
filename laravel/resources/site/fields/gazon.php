@@ -14,8 +14,8 @@ return [
             'type' => 'image',
             'tab' => 'Услуга 02 · Газон',
             'tab_no' => 1,
-            'label' => 'Картинка: img/hero-svc-lawn.jpg',
-            'default' => 'img/hero-svc-lawn.jpg',
+            'label' => 'Картинка: img/hero-svc-lawn.webp',
+            'default' => 'img/hero-svc-lawn.webp',
             'alt' => '',
         ],
         [
@@ -31,8 +31,8 @@ return [
             'type' => 'text',
             'tab' => 'Услуга 02 · Газон',
             'tab_no' => 1,
-            'label' => 'Заголовок H1: «Устройство премиальных газонов и озеленение»',
-            'default' => 'Устройство премиальных газонов и озеленение',
+            'label' => 'Заголовок H1: «Рулонный газон под ключ и озеленение участка»',
+            'default' => 'Рулонный газон под ключ и озеленение участка',
         ],
         [
             'key' => 'gazon_s01_04',
@@ -368,7 +368,7 @@ return [
             'tab' => 'Экспертный блок',
             'tab_no' => 5,
             'label' => 'Картинка: Газон и дорожка в саду',
-            'default' => 'img/garden-path.jpg',
+            'default' => 'img/garden-path.webp',
             'alt' => 'Газон и дорожка в саду',
         ],
         [

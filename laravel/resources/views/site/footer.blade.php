@@ -1,3 +1,4 @@
+</main>
 <footer class="footer" id="kontakty">
   <div class="wrap section-tight">
     <div class="grid gap-12 lg:grid-cols-12">

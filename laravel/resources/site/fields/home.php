@@ -295,7 +295,7 @@ return [
             'tab' => 'Четыре инженерные системы',
             'tab_no' => 5,
             'label' => 'Картинка: Укладка тротуарной плитки и мощение',
-            'default' => 'img/svc-paving-krupnoformat.jpg',
+            'default' => 'img/svc-paving-krupnoformat.webp',
             'alt' => 'Укладка тротуарной плитки и мощение',
         ],
         [
@@ -320,7 +320,7 @@ return [
             'tab' => 'Четыре инженерные системы',
             'tab_no' => 5,
             'label' => 'Картинка: Устройство премиальных газонов и озеленение',
-            'default' => 'img/svc-lawn.jpg',
+            'default' => 'img/svc-lawn.webp',
             'alt' => 'Устройство премиальных газонов и озеленение',
         ],
         [

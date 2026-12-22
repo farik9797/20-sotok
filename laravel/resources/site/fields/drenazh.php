@@ -14,8 +14,8 @@ return [
             'type' => 'image',
             'tab' => 'Услуга 04 · Дренаж',
             'tab_no' => 1,
-            'label' => 'Картинка: img/hero-svc-drainage.jpg',
-            'default' => 'img/hero-svc-drainage.jpg',
+            'label' => 'Картинка: img/hero-svc-drainage.webp',
+            'default' => 'img/hero-svc-drainage.webp',
             'alt' => '',
         ],
         [

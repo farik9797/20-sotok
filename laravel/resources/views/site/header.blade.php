@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {!! s20_seo_head() !!}
+{!! s20_schema() !!}
 <meta name="theme-color" content="#2A2F35">
 <link rel="icon" type="image/svg+xml" href="{{ s20_a() }}logo/logo-mark.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="preload" href="{{ s20_a() }}fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ s20_a() }}fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 @include('site.head-assets')
 <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
@@ -61,3 +61,4 @@
     <button type="button" class="btn btn-brass btn-lg" data-quiz-open>Рассчитать бюджет проекта <svg class="ic " aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
   </div>
 </div>
+<main id="main">
